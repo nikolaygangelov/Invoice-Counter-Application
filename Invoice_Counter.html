@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice Processing Counter</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#6b7890;--line:#e4eaf2;--blue:#2459d3;--green:#13865b;--red:#c34444;--shadow:0 12px 32px rgba(27,48,82,.08)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#edf3ff,#f7f9fc 55%,#eef7f4);font:15px/1.5 Segoe UI,Arial,sans-serif;color:var(--ink);min-height:100vh;padding:28px 16px}
+.wrap{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:700}.title{font-size:30px;margin:4px 0 2px}.sub{color:var(--muted);margin:0}.date{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 15px;text-align:right;box-shadow:var(--shadow);white-space:nowrap}.date strong{display:block;font-size:15px}.date span{font-size:12px;color:var(--muted)}
+.status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:18px;box-shadow:var(--shadow)}.status-left{display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;border-radius:50%;background:#d39b27}.dot.ok{background:#159768}.status small{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 14px Segoe UI,Arial,sans-serif;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;transition:.15s}button:hover{filter:brightness(.97);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.primary{background:var(--blue);color:#fff}.light{background:#edf2fb;color:#28416b}.danger{background:#fff0f0;color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:21px;box-shadow:var(--shadow);min-width:0}.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.label{font-weight:700;color:#35445d}.pill{font-size:11px;color:var(--muted);background:#f1f4f9;border-radius:20px;padding:4px 8px}.count{font-size:54px;font-weight:750;letter-spacing:-.04em;margin:15px 0 17px;font-variant-numeric:tabular-nums}.controls{display:flex;gap:9px}.controls button{flex:1;padding:12px}.minus{background:#f0f3f8;color:#35445d}.plus{background:#e8f0ff;color:var(--blue);font-size:18px}.total{margin-top:16px;background:#172b50;color:#fff;border-radius:19px;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow)}.total span{color:#c8d5ec}.total strong{font-size:34px;font-variant-numeric:tabular-nums}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow)}h2{font-size:16px;margin:0 0 12px}.history{max-height:230px;overflow:auto}.history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.history-row:last-child{border:0}.muted{color:var(--muted)}.note{font-size:12px;color:var(--muted);margin:12px 0 0}.notice{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;background:#fff5e3;color:#805719;font-size:13px}.notice.show{display:block}.footer{text-align:center;color:#8994a6;font-size:12px;margin:20px 0 0}
+@media(max-width:720px){.top{display:block}.date{display:inline-block;text-align:left;margin-top:12px}.grid{grid-template-columns:1fr}.bottom{grid-template-columns:1fr}.count{font-size:48px}.total{padding:17px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div><div class="eyebrow">Daily workflow</div><h1 class="title">Invoice Processing Counter</h1><p class="sub">A simple shared daily counter for your team.</p></div><div class="date"><strong id="dateText">—</strong><span>Current date</span></div></header>
+<section class="status"><div class="status-left"><span id="dot" class="dot"></span><div><strong id="connectionText">Shared data file not connected</strong><br><small id="fileText">Connect the JSON file stored in your synchronised folder.</small></div></div><div class="actions"><button class="light" id="connectBtn">Connect data file</button><button class="light" id="createBtn">Create data file</button><button class="light" id="refreshBtn" disabled>Refresh</button></div></section>
+<section class="grid">
+<div class="card"><div class="card-head"><span class="label">Verified</span><span class="pill">Completed</span></div><div class="count" id="verified">0</div><div class="controls"><button class="minus" data-key="verified" data-delta="-1" disabled>− 1</button><button class="plus" data-key="verified" data-delta="1" disabled>+ 1</button></div></div>
+<div class="card"><div class="card-head"><span class="label">Deleted</span><span class="pill">Removed</span></div><div class="count" id="deleted">0</div><div class="controls"><button class="minus" data-key="deleted" data-delta="-1" disabled>− 1</button><button class="plus" data-key="deleted" data-delta="1" disabled>+ 1</button></div></div>
+<div class="card"><div class="card-head"><span class="label">Paused</span><span class="pill">On hold</span></div><div class="count" id="paused">0</div><div class="controls"><button class="minus" data-key="paused" data-delta="-1" disabled>− 1</button><button class="plus" data-key="paused" data-delta="1" disabled>+ 1</button></div></div>
+</section>
+<section class="total"><div><strong style="font-size:18px">Total processed invoices</strong><br><span>Verified + Deleted + Paused</span></div><strong id="total">0</strong></section>
+<section class="bottom"><div class="panel"><h2>Daily history</h2><div id="history" class="history"><span class="muted">Connect your shared data file to view history.</span></div><p class="note">Previous days are archived automatically when a new date is detected.</p></div><div class="panel"><h2>Daily controls</h2><p class="muted" style="font-size:13px;margin-top:0">Reset today's three counters to zero. Previous days in the history will remain unchanged.</p><button id="resetBtn" class="danger" disabled>Reset today's counters</button><div id="notice" class="notice"></div><p class="note">Use Refresh to check for changes synchronised from your other computer. The app also checks periodically while open.</p></div></section>
+<p class="footer">Data is stored in the JSON file you select. It is not uploaded to a separate service.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id); const keys=['verified','deleted','paused'];
+let handle=null, state=null, busy=false, lastFingerprint='';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const blank=day=>({date:day,verified:0,deleted:0,paused:0});
+function normalise(s){if(!s||typeof s!=='object')s={};if(!s.current||s.current.date!==today()){if(s.current&&s.current.date){s.history=Array.isArray(s.history)?s.history:[];if(!s.history.some(x=>x.date===s.current.date))s.history.unshift({...s.current,total:(s.current.verified||0)+(s.current.deleted||0)+(s.current.paused||0)});}s.current=blank(today());}s.history=Array.isArray(s.history)?s.history:[];keys.forEach(k=>s.current[k]=Math.max(0,Number(s.current[k])||0));return s;}
+function fingerprint(s){return JSON.stringify(s)}
+function render(){if(!state)return;keys.forEach(k=>$(k).textContent=state.current[k]);$('total').textContent=keys.reduce((a,k)=>a+state.current[k],0);$('dateText').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});$('history').innerHTML='';if(!state.history.length){$('history').innerHTML='<span class="muted">No previous days archived yet.</span>';}else state.history.slice(0,30).forEach(x=>{const row=document.createElement('div');row.className='history-row';const d=document.createElement('span');d.textContent=x.date;const n=document.createElement('strong');n.textContent=String(x.total??((x.verified||0)+(x.deleted||0)+(x.paused||0)));row.append(d,n);$('history').append(row);});}
+function enable(v){document.querySelectorAll('[data-key],#resetBtn,#refreshBtn').forEach(b=>b.disabled=!v);}
+async function readFile(){if(!handle)throw Error('Connect the shared data file first.');const f=await handle.getFile();const raw=await f.text();let s;try{s=raw.trim()?JSON.parse(raw):null;}catch{throw Error('The data file is not valid JSON. Do not edit it manually while the app is running.');}return {data:normalise(s),fingerprint:raw};}
+async function writeFile(s){const w=await handle.createWritable();await w.write(JSON.stringify(s,null,2));await w.close();}
+async function refresh(silent=false){if(!handle||busy)return;try{const r=await readFile();state=r.data;lastFingerprint=r.fingerprint;render();if(!silent)show('Data refreshed from the shared file.','ok');}catch(e){show(e.message);}}
+function show(msg,kind){const n=$('notice');n.textContent=msg;n.className='notice show';if(kind==='ok'){n.style.background='#eaf7f0';n.style.color='#176443';}else{n.style.background='#fff5e3';n.style.color='#805719';}}
+function finishConnection(r){
+ state=r.data;lastFingerprint=r.fingerprint;
+ $('connectionText').textContent='Shared data file connected';
+ $('fileText').textContent='Connected: '+(handle.name||'JSON file')+' · refreshes periodically';
+ $('dot').classList.add('ok');$('connectBtn').textContent='Change data file';
+ enable(true);render();
+ show('Connected. On the other computer, choose this exact same JSON file in the synchronised folder.','ok');
+}
+function pickerSupported(){
+ if(!window.showOpenFilePicker||!window.showSaveFilePicker){
+  show('This browser does not support direct shared-file access. Please use a recent version of Microsoft Edge or Google Chrome.');
+  return false;
+ }
+ return true;
+}
+async function connect(){
+ if(!pickerSupported())return;
+ try{
+  // Call the picker immediately from the button click; do not put confirm(), alerts,
+  // or other awaited work before it, because Edge requires an active user gesture.
+  const [pickedHandle]=await window.showOpenFilePicker({multiple:false,types:[{description:'Invoice counter data',accept:{'application/json':['.json']}}]});
+  handle=pickedHandle;
+  const r=await readFile();
+  finishConnection(r);
+ }catch(e){if(e.name!=='AbortError')show(e.message||String(e));}
+}
+async function createDataFile(){
+ if(!pickerSupported())return;
+ try{
+  // This picker is also invoked directly by its own button click.
+  const pickedHandle=await window.showSaveFilePicker({suggestedName:'Invoice_Counter_Data.json',types:[{description:'JSON data file',accept:{'application/json':['.json']}}]});
+  handle=pickedHandle;
+  await writeFile({current:blank(today()),history:[]});
+  const r=await readFile();
+  finishConnection(r);
+ }catch(e){if(e.name!=='AbortError')show(e.message||String(e));}
+}
+async function change(key,delta){if(!handle||busy)return;busy=true;enable(false);try{const r=await readFile();let fresh=r.data;fresh.current[key]=Math.max(0,fresh.current[key]+delta);await writeFile(fresh);state=fresh;lastFingerprint=JSON.stringify(fresh);render();}catch(e){show('Could not save the change: '+e.message);}finally{busy=false;enable(!!handle);}}
+async function reset(){if(!handle||busy)return;if(!confirm("Reset today's Verified, Deleted and Paused counters to zero? Previous days will remain in history."))return;busy=true;enable(false);try{const r=await readFile();const fresh=r.data;keys.forEach(k=>fresh.current[k]=0);await writeFile(fresh);state=fresh;render();show("Today's counters have been reset.",'ok');}catch(e){show('Could not reset: '+e.message);}finally{busy=false;enable(!!handle);}}
+$('connectBtn').addEventListener('click',connect);$('createBtn').addEventListener('click',createDataFile);$('refreshBtn').addEventListener('click',()=>refresh());$('resetBtn').addEventListener('click',reset);document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>change(b.dataset.key,Number(b.dataset.delta))));
+$('dateText').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+setInterval(()=>refresh(true),12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
+</script></body></html>
